@@ -369,6 +369,21 @@ def test_mask_and_unmask_avoid_extra_trailing_newline(
     assert unmasked_out == f"To alice@example.com{expected_suffix}"
 
 
+@pytest.mark.parametrize("entrypoint", ["mask", "pii"])
+def test_mask_help_explains_entity_selection_replaces_default(monkeypatch, capsys, entrypoint):
+    with pytest.raises(SystemExit) as excinfo:
+        if entrypoint == "pii":
+            monkeypatch.setattr("sys.argv", ["pii", "--help"])
+            cli.pii_main()
+        else:
+            _run_cli(monkeypatch, "mask", "--help")
+    assert excinfo.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "replaces the default selection" in help_text
+    assert "--entities URL EMAIL_ADDRESS" in help_text
+    assert "shieldprompt entities" in help_text
+
+
 def test_map_help_warns_output_includes_original_values(monkeypatch, capsys):
     with pytest.raises(SystemExit) as excinfo:
         _run_cli(monkeypatch, "map", "--help")
