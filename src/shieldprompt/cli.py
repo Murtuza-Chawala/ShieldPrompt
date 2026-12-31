@@ -158,7 +158,11 @@ def _build_parser(prog: str = "shieldprompt") -> argparse.ArgumentParser:
     )
 
     # --- inspect ---
-    inspect_p = sub.add_parser("inspect", help="Show what PII would be detected")
+    inspect_p = sub.add_parser(
+        "inspect", help="Show what PII would be detected",
+        description="Default output includes matched values; keep it private. "
+                    "--json omits matched values.",
+    )
     inspect_p.add_argument("text", nargs="?", help="Text to inspect (or stdin)")
     inspect_p.add_argument("--file", "-f", help="Read text from file")
     inspect_p.add_argument("--no-ner", action="store_true", help="Disable NER model")
