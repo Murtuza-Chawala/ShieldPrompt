@@ -384,6 +384,16 @@ def test_mask_help_explains_entity_selection_replaces_default(monkeypatch, capsy
     assert "shieldprompt entities" in help_text
 
 
+def test_inspect_help_warns_default_output_includes_matched_values(monkeypatch, capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        _run_cli(monkeypatch, "inspect", "--help")
+    assert excinfo.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "Default output includes matched values" in help_text
+    assert "keep it private" in help_text
+    assert "--json omits matched values" in help_text
+
+
 def test_map_help_warns_output_includes_original_values(monkeypatch, capsys):
     with pytest.raises(SystemExit) as excinfo:
         _run_cli(monkeypatch, "map", "--help")
