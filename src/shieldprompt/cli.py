@@ -118,7 +118,11 @@ def _build_parser(prog: str = "shieldprompt") -> argparse.ArgumentParser:
     mask_p.add_argument("--file", "-f", help="Read text from file")
     mask_p.add_argument(
         "--entities", "-e", nargs="+",
-        help="Entity types to detect (e.g. EMAIL_ADDRESS PERSON)",
+        help=(
+            "Entity types to detect; replaces the default selection. "
+            "To select both URL and email, use --entities URL EMAIL_ADDRESS. "
+            "Run shieldprompt entities for available types."
+        ),
     )
     mask_p.add_argument(
         "--save-vault", "-s", help="Save vault mappings to JSON file"
