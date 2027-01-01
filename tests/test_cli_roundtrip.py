@@ -16,6 +16,23 @@ def _run_cli(monkeypatch, *argv):
     cli.main()
 
 
+@pytest.mark.parametrize("short_command", [False, True], ids=["unmask", "retrace"])
+def test_unmask_help_explains_vault_selection(monkeypatch, capsys, short_command):
+    with pytest.raises(SystemExit) as excinfo:
+        if short_command:
+            monkeypatch.setattr("sys.argv", ["retrace", "--help"])
+            cli.retrace_main()
+        else:
+            _run_cli(monkeypatch, "unmask", "--help")
+    assert excinfo.value.code == 0
+    captured = capsys.readouterr()
+    help_text = " ".join(captured.out.split())
+    assert captured.err == ""
+    assert "Overrides the default sidecar" in help_text
+    assert "for --file reply.txt, reply.txt.shieldprompt.vault.json" in help_text
+    assert "Required for text or piped stdin" in help_text
+
+
 def test_entities_lists_mask_choices_without_input(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     _run_cli(monkeypatch, "entities")
