@@ -52,6 +52,13 @@ def test_clear():
     assert vault.restore("[PERSON_1]") is None
     assert vault.mappings == {}
 
+    bob_token = vault.store("PERSON", "Bob")
+    alice_token = vault.store("PERSON", "Alice")
+    assert bob_token == "[PERSON_1]"
+    assert alice_token == "[PERSON_2]"
+    assert vault.restore(bob_token) == "Bob"
+    assert vault.restore(alice_token) == "Alice"
+
 
 def test_to_dict_and_from_dict_roundtrip():
     original = Vault()
