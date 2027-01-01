@@ -1,6 +1,9 @@
 """Tests for the @mask_pii decorator."""
 
 import asyncio
+import inspect
+
+import pytest
 
 from shieldprompt import mask_pii
 
@@ -27,6 +30,28 @@ def test_async_decorator():
 
     result = asyncio.run(echo_async("Send to bob@test.com"))
     assert "bob@test.com" in result
+
+
+@pytest.mark.filterwarnings("error::DeprecationWarning")
+def test_sync_wrapper_selection_without_deprecation_warning():
+    @mask_pii(entities=["EMAIL_ADDRESS"], use_ner=False, unmask_response=False)
+    def echo(prompt):
+        assert prompt == "[EMAIL_ADDRESS_1]"
+        return prompt
+
+    assert not inspect.iscoroutinefunction(echo)
+    assert echo("demo@example.test") == "[EMAIL_ADDRESS_1]"
+
+
+@pytest.mark.filterwarnings("error::DeprecationWarning")
+def test_async_wrapper_selection_without_deprecation_warning():
+    @mask_pii(entities=["EMAIL_ADDRESS"], use_ner=False)
+    async def reply(prompt):
+        assert prompt == "[EMAIL_ADDRESS_1]"
+        return prompt
+
+    assert inspect.iscoroutinefunction(reply)
+    assert asyncio.run(reply("demo@example.test")) == "demo@example.test"
 
 
 def test_decorator_with_kwargs():
