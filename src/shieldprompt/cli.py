@@ -154,7 +154,12 @@ def _build_parser(prog: str = "shieldprompt") -> argparse.ArgumentParser:
     unmask_p.add_argument("--version", action="version", version=f"{prog} {__version__}")
     unmask_p.add_argument("text", nargs="?", help="Text to unmask (or pipe via stdin)")
     unmask_p.add_argument("--file", "-f", help="Read text from file")
-    unmask_p.add_argument("--vault", "-v", help="Path to vault JSON file")
+    unmask_p.add_argument(
+        "--vault", "-v",
+        help="Path to vault JSON file. Overrides the default sidecar "
+             "(for --file reply.txt, reply.txt.shieldprompt.vault.json). "
+             "Required for text or piped stdin.",
+    )
     unmask_p.add_argument(
         "--in-place",
         "-i",
