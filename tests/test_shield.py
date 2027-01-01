@@ -29,6 +29,13 @@ def test_unmask_restores():
     assert unmasked == text
 
 
+def test_unmask_keeps_unknown_email_placeholder():
+    shield = _shield(entities={EntityType.EMAIL_ADDRESS}, use_ner=False)
+    assert shield.mask("alice@example.com") == "[EMAIL_ADDRESS_1]"
+    reply = "To [EMAIL_ADDRESS_1], cc [EMAIL_ADDRESS_99]."
+    assert shield.unmask(reply) == "To alice@example.com, cc [EMAIL_ADDRESS_99]."
+
+
 def test_roundtrip_multiple():
     shield = _shield(
         entities={EntityType.EMAIL_ADDRESS, EntityType.PHONE_NUMBER, EntityType.SSN},
