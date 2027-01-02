@@ -276,21 +276,33 @@ review the resulting text before sending it to a model.
 **Example: mask a file and unmask it back.**
 
 ```bash
-# starting file
-echo "Email alice@example.com about the invoice." > notes.txt
+(
+  work=$(mktemp -d) || exit 1
+  cd "$work" || exit 1
 
-# mask in place (writes notes.txt + notes.txt.shieldprompt.vault.json)
-pii --file notes.txt --in-place
+  # starting file
+  echo "Email alice@example.com about the invoice." > notes.txt || exit 1
 
-cat notes.txt
-# → Email [EMAIL_ADDRESS_1] about the invoice.
+  # mask in place (writes notes.txt + notes.txt.shieldprompt.vault.json)
+  pii --file notes.txt --in-place --no-ner --entities EMAIL_ADDRESS || exit 1
 
-# unmask using the sidecar vault automatically
-retrace --file notes.txt --in-place
+  cat notes.txt || exit 1
+  # → Email [EMAIL_ADDRESS_1] about the invoice.
 
-cat notes.txt
-# → Email alice@example.com about the invoice.
+  # unmask using the sidecar vault automatically
+  retrace --file notes.txt --in-place || exit 1
+
+  cat notes.txt || exit 1
+  # → Email alice@example.com about the invoice.
+
+  printf 'Recovery files: %s\n' "$work"
+)
 ```
+
+The subshell leaves your starting directory unchanged. Each run uses a fresh
+private directory. The file `notes.txt.shieldprompt.vault.json` still holds the
+original address after restoration. Preserve existing recovery files and use a
+fresh directory for the next run.
 
 Vault files are written with `0600` permissions (owner-only). **Treat
 them like password files** — anyone who reads the vault can re-identify
