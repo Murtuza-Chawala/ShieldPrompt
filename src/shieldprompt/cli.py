@@ -121,7 +121,10 @@ def _build_parser(prog: str = "shieldprompt") -> argparse.ArgumentParser:
         help=(
             "Entity types to detect; replaces the default selection. "
             "To select both URL and email, use --entities URL EMAIL_ADDRESS. "
-            "Run shieldprompt entities for available types."
+            "Run shieldprompt entities for available types. "
+            "Place the text before --entities or after a -- separator. "
+            "Example: shieldprompt mask --no-ner --entities EMAIL_ADDRESS -- "
+            "'Email alice@example.test'"
         ),
     )
     mask_p.add_argument(
