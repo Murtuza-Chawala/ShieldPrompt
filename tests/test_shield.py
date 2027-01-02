@@ -6,6 +6,7 @@ import pytest
 
 from shieldprompt import Shield, Vault
 from shieldprompt.entities import EntityType
+from shieldprompt.vault import reset_vault, set_vault
 
 
 def _shield(**kwargs):
@@ -34,6 +35,28 @@ def test_unmask_keeps_unknown_email_placeholder():
     assert shield.mask("alice@example.com") == "[EMAIL_ADDRESS_1]"
     reply = "To [EMAIL_ADDRESS_1], cc [EMAIL_ADDRESS_99]."
     assert shield.unmask(reply) == "To alice@example.com, cc [EMAIL_ADDRESS_99]."
+
+
+def test_default_instances_share_context_but_explicit_vault_is_isolated():
+    saved = set_vault(Vault())
+    try:
+        first = Shield(entities={EntityType.EMAIL_ADDRESS}, use_ner=False)
+        second = Shield(entities={EntityType.EMAIL_ADDRESS}, use_ner=False)
+        isolated = Shield(
+            vault=Vault(), entities={EntityType.EMAIL_ADDRESS}, use_ner=False
+        )
+
+        placeholder = "[EMAIL_ADDRESS_1]"
+        assert first.mask("one@example.test") == placeholder
+        assert second.unmask(placeholder) == "one@example.test"
+        assert isolated.mask("two@example.test") == placeholder
+        assert isolated.unmask(placeholder) == "two@example.test"
+
+        isolated.clear()
+        assert isolated.unmask(placeholder) == placeholder
+        assert second.unmask(placeholder) == "one@example.test"
+    finally:
+        reset_vault(saved)
 
 
 def test_roundtrip_multiple():
